@@ -8,7 +8,7 @@ This companion repository hosts the **Galaxy Z Fold4** tracking status, changelo
 ![Device](https://img.shields.io/badge/Device-Galaxy%20Z%20Fold4%20%7C%20SM8475-555555?style=flat-square)
 ![iOS Target](https://img.shields.io/badge/iOS-27.2.1%20(24B91034%20%7C%20iPhone19%2C4)-007AFF?style=flat-square&logo=apple&logoColor=white)
 ![GPU](https://img.shields.io/badge/GPU-Adreno%20730%20%7C%20KGSL--SVM%20%2B%20metal2vulkan--rt-blue?style=flat-square)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=flat-square)](LICENSE)
 
 ---
 
@@ -53,4 +53,4 @@ This companion repository hosts the **Galaxy Z Fold4** tracking status, changelo
 
 - **[akshaynexus/OneiOS](https://github.com/akshaynexus/OneiOS)** — Upstream OneiOS runtime, XNU hosted patches, prelink pipeline, and GPU bridge.
 - **[fahadalijaved/OneOS](https://github.com/fahadalijaved/OneOS)** — Upstream OneOS dual-boot switcher app ([`jinkun1998/OneOS`](https://github.com/jinkun1998/OneOS) Fold4 fork).
-- Open-source kernel & Metal stack components: Apple XNU (APSL 2.0), UniXNU / Droid-VM (BSD-2-Clause-Patent), Mesa Turnip & `metal2vulkan-rt` (MIT / GPL-2.0+ / LGPL-3.0+), NativeMetal / NativeAdreno / AdrenoPM4 (MIT). See [NOTICE](NOTICE) and [LICENSE](LICENSE).
+- **License:** jinkun1998's Galaxy Z Fold4 port files, configurations, and additions in this repository are **Copyright (c) 2026 jinkun1998 — All Rights Reserved** ([LICENSE](LICENSE); written permission required). Upstream open-source components (Apple XNU APSL 2.0, UniXNU / Droid-VM BSD-2-Clause-Patent, `akshaynexus/OneiOS` MIT, Mesa Turnip MIT, `metal2vulkan` / `metal2vulkan-rt` GPL-2.0-or-later / LGPL-3.0-or-later, NativeMetal / NativeAdreno / AdrenoPM4 MIT) remain under their own licenses as listed in [NOTICE](NOTICE).

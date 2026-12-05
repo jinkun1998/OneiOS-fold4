@@ -1,25 +1,60 @@
-OneiOS runtime 0.1.57-fold4.2 (https://github.com/akshaynexus/OneiOS)
+OneiOS-fold4 — Galaxy Z Fold4 Port & Release Notices
 
-This package holds OneiOS's own code and builds only. It holds no Apple firmware: the iOS image set is
-built by its owner from Apple's restore files and is never part of a release.
+Repository: https://github.com/jinkun1998/OneiOS-fold4
+Android Switcher App: https://github.com/jinkun1998/OneOS (fork of https://github.com/fahadalijaved/OneOS)
 
-lib/guest/ holds OneiOS's iOS plug-ins (the Metal plug-in, the capture plug-in), built from source: their
-licences and sources are in lib/guest/NOTICE.
+Copyright & License Separation:
+- jinkun1998's Galaxy Z Fold4 port work, additions, configurations, manifests,
+  and documentation are Copyright (c) 2026 jinkun1998 — All Rights Reserved
+  (see LICENSE). Prior written permission from jinkun1998 is required.
+- No Apple firmware or Apple binary files are included in this repository or its
+  releases: the iOS image set is fetched/built on device from Apple restore
+  files by the user.
 
-kernel/xnu.macho is the XNU kernel built from source by kernel/ of this repository. It is not Apple's
-kernelcache and contains no Apple kernel extension. Its build record (kernel/xnu.macho.build.json) names the
-source commits and every patch.
+Upstream Open-Source Attributions (Preserved Unmodified Rights):
 
-  - XNU (https://github.com/apple-oss-distributions/xnu, tag in the build record): Copyright (c) Apple Inc.
-    and others. Subject to the Apple Public Source License Version 2.0 (the "License"); you may not use this
-    file except in compliance with the License. A copy is at https://opensource.apple.com/apsl/ and in the
-    XNU source as APPLE_LICENSE. The software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
-    KIND, either express or implied; see the License for the rights and limitations it sets.
-    This is a Modified version (APSL 2.1(b), 2.2): the modifications are the patch series named in the build
-    record. Their source is public: UniXNU (https://github.com/UniXNU/UniXNU), Droid-VM/UniXNU-droidvm
-    (https://github.com/Droid-VM/UniXNU-droidvm) and kernel/ of https://github.com/akshaynexus/OneiOS, at
-    the commits in the record. Parts of XNU carry their own notices (BSD, CMU Mach, NetBSD, FreeBSD and
-    others); they are kept in the source files.
-  - UniXNU patches and drivers: Copyright (c) 2026, UniXNU contributors. BSD-2-Clause-Patent.
-  - libfirehose_kernel (libdispatch, https://github.com/apple-oss-distributions/libdispatch): Apache License 2.0.
-  - libpthread kernel part, libplatform headers: APSL 2.0.
+1. OneiOS (https://github.com/akshaynexus/OneiOS) — MIT License
+   Copyright (c) 2026 akshaynexus and OneiOS contributors
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. kernel/xnu.macho (Source-built XNU kernel, no Apple binary kexts):
+   - Apple XNU (https://github.com/apple-oss-distributions/xnu):
+     Copyright (c) Apple Inc. and others. Subject to the Apple Public Source
+     License Version 2.0 (APSL 2.0, https://opensource.apple.com/apsl/).
+     Modifications follow public patch series from UniXNU
+     (https://github.com/UniXNU/UniXNU), Droid-VM/UniXNU-droidvm
+     (https://github.com/Droid-VM/UniXNU-droidvm), and akshaynexus/OneiOS.
+   - UniXNU patches and drivers (NativeMobileDisplay, etc.):
+     Copyright (c) 2026, UniXNU contributors. BSD-2-Clause-Patent.
+   - libfirehose_kernel (https://github.com/apple-oss-distributions/libdispatch):
+     Apache License 2.0.
+   - libpthread kernel part & libplatform headers: APSL 2.0.
+
+3. lib/guest/ & kernel/gpuaddon (Metal-on-Vulkan / Turnip guest plug-in):
+   - metal2vulkan / metal2vulkan-rt (https://github.com/steelbrain/metal2vulkan):
+     GPL-2.0-or-later or LGPL-3.0-or-later (pinned commits 624bab39 / 89fb4207).
+   - Mesa Turnip (https://github.com/Droid-VM/mesa, cecc0e96):
+     MIT License and component licenses listed in Mesa LICENSING.md.
+   - NativeMetal (https://github.com/Droid-VM/NativeMetal, b0d6a07a),
+     NativeAdreno (https://github.com/Droid-VM/NativeAdreno, 627836d5),
+     AdrenoPM4 (https://github.com/UniXNU/AdrenoPM4, 282606b5): MIT License.
+   - Droid-VM-UniXNU (https://github.com/Droid-VM/UniXNU, 62d0b117) and
+     NativeMobileDisplay (https://github.com/Droid-VM/NativeMobileDisplay, ed08bd43):
+     BSD-2-Clause-Patent.
