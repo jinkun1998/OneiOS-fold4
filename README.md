@@ -40,24 +40,6 @@ This companion repository hosts the **Galaxy Z Fold4** tracking status, changelo
 
 ---
 
-## Downloading Runtime Assets (for OneOS APK)
-
-No GitHub token is required. Starting with the PAT-free `OneOS` Fold4 build, the APK fetches releases publicly from this repository (`jinkun1998/OneiOS-fold4`).
-
-Each runtime release attaches:
-- `oneios-runtime-<version>-arm64.tar.zst` — OneiOS runtime, XNU kernel (`24B91034`), `NativeAdrenoMetal.bundle`, `gpuaddon`, `lib/devices.json`, and profiles (`ios-27.2.1-iPhone19-4.toml`).
-- `oneios-runtime-<version>-arm64.tar.zst.sha256` — SHA-256 verification file.
-- `oneios-runtime-<version>-arm64.runtime.json` — Release manifest metadata.
-- `oneios-tool-<version>-android-arm64` (+ `.sha256`) — Companion CLI binary for root adb/session tooling.
-
-**Using the OneOS APK:**
-1. Install the PAT-free OneOS Fold4 build from [`jinkun1998/OneOS`](https://github.com/jinkun1998/OneOS/tree/feature/fold4-oneios-support).
-2. Open the **iOS 27** page → tap **Download runtime** (pulls the latest public release from `jinkun1998/OneiOS-fold4`).
-3. Provide your own user-extracted iOS `27.2.1` (`24B91034`, `iPhone19,4`) IPSW image set when prompted on device. **No Apple binaries are provided here.**
-4. Tap **Switch to iOS**. Hold **Volume Up + Volume Down** for 3 seconds at any time to return to One UI.
-
----
-
 ## Known Issues & Active Work
 
 1. **Occasional Residual GPU Page Faults & `0x201ac0` Traps (`v0.1.57-fold4.3`)**:
