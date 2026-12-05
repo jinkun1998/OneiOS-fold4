@@ -6,6 +6,33 @@ Tracking all Galaxy Z Fold4 (`SM-F936B`, `SM8475`) runtime, kernel profile, and 
 
 ---
 
+## [v0.1.57-fold4.3] — 2026-12-05 (Phone-Booted on `SM-F936B`)
+
+Performance and stability release for Galaxy Z Fold4 (`SM-F936B`, `SM8475`, Adreno 730) running iOS 27.2.1 (`24B91034`, `iPhone19,4` iPhone Duo). Cleanly built from [`jinkun1998/OneiOS@11752628`](https://github.com/jinkun1998/OneiOS/commit/11752628b399536f4a143b9abdd4169cd347e379) (`"dirty": false`).
+
+### Measured Fold4 Phone-Boot Comparison (`v0.1.57-fold4.2` -> `v0.1.57-fold4.3`, `513.5 s` session + clean `One UI restored in place (74 s)`)
+- **KGSL-SVM memory stability**: `30` `ENOMEM` errors / `212` GPU problems (`v0.1.57-fold4.2`) -> **`0` `ENOMEM` errors** and **`0` `buffers refused for host memory`**.
+- **GPU & display latency**: upload ~`19 ms` (`v0.1.57-fold4.2`) -> `kgsl-svm` fence mean `8.7–13.0 ms` (`up 10.1–12.3 ms`, `dl 6.6–7.1 ms`), sustained `21.8–29.4` guest frames/s (peaking `34.3/s`), `display` helper copy mean `8.1–8.8 ms`.
+- **ARMv9.5 CSSC trap rate**: ~`17.52M / 60 s` (pre-patch `v0.1.57-fold4.2`) -> **`79,622` to `1,762,119 / 60 s`** (`>20x` reduction, `+167` to `+1762` live CSSC sites patched per 60 s window; `68 -> 0` kernel emulated later in session).
+- **Task traps & containment**: `21` fatal `0x1e4377424` traps (`v0.1.57-fold4.2`) -> `0` panics, `0` jetsam kills, `4` late `0x1e266f424` (`0x201ac0`) traps, `1` `hosted cs:` mismatch (`pid 200` at `+385.0 s`), `2` isolated GPU page faults (`slice 32` / `slice 31`) cleanly contained/respawned.
+- **Touch verified**: `input: touch: 282 frames in 2690 ms` (`+409.6 s`).
+
+### Highlights & Source Commits ([`11752628`](https://github.com/jinkun1998/OneiOS/commit/11752628b399536f4a143b9abdd4169cd347e379)) *(phone-booted on `SM-F936B` + host/on-device unit-tested)*
+- **ARMv9.5 / CSSC Lowering & Lazy Host Patching** (`runtime/core/src/insn.rs`, `runtime/abi/src/stub.rs`, `runtime/xnuhost/stub/src/main.rs`, `runtime/xnuhost/src/{arm64_emu,cpu,hostcalls,sysreg,task}.rs`):
+  - Added `PACM`/`PACIBSP`/`PACIASP` Pass-1 span proving, multipage and same-page epilogue lowering, and DSC pure-zero tail-page slack preference without mutating Mach-O headers/load commands.
+  - Wired lazy stub-to-host CSSC patch requests (`emu_stub_v95_cssc_req_pc`/`insn`), `pa_to_unslid` slide learning, `pending_exec_pages` replay (`V95_CSSC_DEFERRED_CAP = 4096`), broadened stale I-cache self-healing in the stub, and 60 s `v95:` telemetry.
+- **KGSL-SVM `ENOMEM` & NEON XXH3 Performance Fixes** (`runtime/xnuhost/src/gpu3d_kgsl_svm.rs`, `uapi.rs`):
+  - Fixed 3 `ENOMEM` retired-VA / `ctx_destroy` teardown races.
+  - Replaced scalar `crc32cx` hashing with NEON XXH3 (`page_hash_neon`), added contiguous sync entry coalescing (`coalesce_entries`), contiguous `svm.ptr` write-back fast path, next-entry prefetching, `CHUNK_BYTES = 256 KiB`, and `sync_worker_count() = 4..=6` (`6` on SM8475).
+- **iPhone Duo Identity & `core_ctl` Affinity Refresh** (`runtime/loader/src/machine.rs`, `runtime/xnuhost/src/{imageset,session/{board,bridges,host}}.rs`, `runtime/bridges/cpu/`):
+  - Added `Machine::large_format_phone` / `target_sub_type` (`iPhone19,4` / `V68AP` / `iPhone Duo`) and periodic `bridges::core_ctl_tick()` vCPU affinity refresh.
+- **Test Verification**:
+  - *Host-tested*: `xnuhost-abi` (`13` unit + `5` header tests), `rustfmt --check`, `.github/scripts/check-invariants.sh`.
+  - *On-device Fold4 binary unit tests*: `insn::tests` (`17/17`), `arm64_emu::tests` (`25/25`), `gpu3d_kgsl_svm::tests` (`26/26`), `xnuloader` (`5/5`), `onebridges cpu` (`3/3`), `xnuhost imageset` (`6/6`).
+- **Companion App ([`jinkun1998/OneOS@a037f6d`](https://github.com/jinkun1998/OneOS/commit/a037f6dd))**: PAT-free `OneOS` Fold4 APK (`versionCode 318`, `0.5.189-fold`) unit-tested and installed on `SM-F936B`.
+
+---
+
 ## [v0.1.57-fold4.2] — 2026-12-04 / 2026-12-05 (Phone-Booted on `SM-F936B`)
 
 First public PAT-free release mirror on `jinkun1998/OneiOS-fold4`. Reaches interactive **iOS 27.2.1 (`24B91034`, `iPhone19,4`) SpringBoard UI** with `kgsl-svm` 3D GPU and returns cleanly to One UI.
