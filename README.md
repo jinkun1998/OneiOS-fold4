@@ -73,28 +73,40 @@ Switching a rooted Galaxy Z Fold4 into iOS requires **no bootloader/kernel flash
 
 ---
 
-## Port Status (`SM-F936B`, `v0.1.57-fold4.3` Phone-Booted)
+## Port Status & Roadmap (`SM-F936B`)
 
-| Area | Status | Observed Behavior |
+Ordered from **Works** → **Partial** → **Not Ready** to track what is already fixed on hardware, what is actively being worked on for the next release (`v0.1.57-fold4.4`, building on `v0.1.57-fold4.3`), and what remains for future milestones.
+
+### ✅ Works — Fixed & Phone-Verified
+
+| Area | Status | Verified Details |
 |---|---|---|
-| Boot to SpringBoard / UI | ✅ Works (22–34 fps active) | Reaches interactive **iOS 27.2.1 (`24B91034`, `iPhone19,4` iPhone Duo)** SpringBoard UI (`launchd` +57.4s, `backboardd` +136.9s, `guest ready` +157.0s, `SpringBoard` +174.1s in 513.5 s boot; 21.8–29.4 fps sustained, `p50` 41.9 ms). |
-| ARMv9.5 / `arm64e` Emulation | ✅ Much Faster | `arm64e` subtype 12 accepted on 39-bit VA host; `FEAT_PAuth_LR` lowered (`pacibsppc`), `insn::text_fixup_v95` span proving + epilogue/slack lowering + lazy CSSC host patching cut `v95` CSSC traps >20x (`731k–1.76M / 60s` vs `17.52M / 60s`; `0` kernel panics; `1` `hosted cs:` at +385s). |
-| Display Output | ✅ Works | `1812x2176` inner panel scanned out via `virtio-gpu` (`226 frames / 10 s` at `8.1–8.8 ms` mean helper copy); cover backlight & portrait fallback fixed. |
-| 3D GPU (`kgsl-svm` + Metal) | ✅ Improved (0 ENOMEM) | `NativeAdrenoMetal.bundle` (`iPhone19,4 24B91034`) + `gpuaddon` load and composite SpringBoard; 3 `ENOMEM` retire/destroy races fixed and NEON XXH3 (`page_hash_neon`) + coalesced sync reduced `kgsl-svm` fences to `8.7–13.0 ms` mean (`up 10.1–12.3 ms`, `dl 6.6–7.1 ms`); 2 isolated late GPU page faults cleanly contained/respawned. |
-| Dual-Touch & Fold Hinge | ✅ Works | Primary inner touchscreen (`282 frames in 2690 ms` tested live at `+409.6 s`) + read-only `sec_touchscreen2` cover panel remapping + `SW_LID` hinge lift-all. |
-| Wi-Fi | 🟡 Partial | AIDL-first + HIDL (`IWifi@1.0..1.5`, `ISupplicant@1.0..1.4`) fallback wired; scan reports running, initial `ISupplicant` probe logs AIDL-absent errors before HIDL path. |
-| CPU Topology & Takeover | ✅ Works | Qualcomm `core_ctl` isolation handling + periodic `core_ctl_tick()` affinity refreshes keep all 8 host cores active (`4E + 4P` vCPU split). |
-| Return to One UI | ✅ Works | Restores One UI cleanly in place (`Enforcing`, `74 s`) via Volume Up + Volume Down chord / `oneios-tool phone return`. |
-| Audio / Camera / Sensors | ⚠️ Partial / Not Ready | Audio output hits `AAUDIO_ERROR_DISCONNECTED`; 0 cameras exposed; motion sensors attached with synthetic reports only; cellular/Face ID not supported. |
+| Boot & iPhone Duo UI | ✅ Works | Boots **iOS 27.2.1 (`24B91034`, `iPhone19,4` / iPhone Duo)** to LockScreen & SpringBoard (`1878x2256@3x`, split status bar `STUIStatusBarVisualProvider_AxisAlignableSplit1878`, `FloatingDock`). Boot time improved from `157.0 s` (`v0.1.57-fold4.3`) to `104.2 s` (`guest ready` / first frame) in pre-`fold4.4` phone verification. |
+| 3D GPU (`kgsl-svm` + Metal + Turnip) | ✅ Works | `NativeAdrenoMetal.bundle` (`iPhone19,4 24B91034`) + `metal2vulkan-rt` + Mesa Turnip (`FD725` / Adreno 730) composite SpringBoard with `0` `ENOMEM` (`v0.1.57-fold4.3`). Pre-`fold4.4` Turnip `A725` `SP_XS` base-clearing + `kgsl-svm` overlap fixes eliminated `UCHE: BR_SP` GPU page faults and glitched icons (`0` GPU page faults, `0` `backboardd` respawns, `SpringBoard` `drawn 6 / zero 0 / flat 0`). |
+| Display Output (Inner & Cover) | ✅ Works | `1812x2176` inner panel scanned out via `virtio-gpu` (`8.1–8.8 ms` mean helper copy); cover backlight and portrait fallback fixed. |
+| Dual-Touch & Fold Hinge | ✅ Works | Primary inner touchscreen + read-only `sec_touchscreen2` cover panel remapping + `SW_LID` hinge lift-all verified live on device. |
+| Code-Signing & Guest Stability | ✅ Works | Shadow copy-on-patch execution in pre-`fold4.4` phone verification eliminated `hosted cs:` hash mismatches (`0`), `Text page corruption` (`0`), kernel panics (`0`), and unexpected guest exits (`0`). |
+| CPU Topology & Takeover | ✅ Works | Qualcomm `core_ctl` isolation handling + periodic `core_ctl_tick()` affinity refreshes keep all 8 `SM8475` cores active (`4E + 4P` vCPU split). |
+| Return to One UI | ✅ Works | Restores One UI cleanly in place (`Enforcing`, `~74 s`) via Volume Up + Volume Down chord or `oneios-tool phone return`. |
 
----
+### 🟡 Partial — Current Work (In Progress)
 
-## Known Issues & Active Work
+| Area | Status | Current State & Active Fix |
+|---|---|---|
+| Performance & `ARMv9.5` / `FEAT_CSSC` Lowering | 🟡 Partial | `arm64e` subtype 12, `FEAT_PAuth_LR`, and lazy `FEAT_CSSC` lowering cut CSSC traps >20x vs early boots, and pre-`fold4.4` shadow-page fixes halved `vm_fault`s and dropped `ioslog` crashes (`101 → 19`). **In progress:** cutting remaining `>128 MiB` DSC CSSC traps (`1.1–2.9M / 60 s`) and `task::map` lock contention causing LockScreen→HomeScreen swipe lag (8-byte relay stubs + `RwLock` fast path currently under live phone verification for `v0.1.57-fold4.4`). |
+| Wi-Fi | 🟡 Partial | AIDL-first + HIDL (`IWifi@1.0..1.5`, `ISupplicant@1.0..1.4`) fallback wired and scans run; initial `ISupplicant` AIDL-absent error logging and end-to-end join reliability still need polish. |
+| Motion Sensors | 🟡 Partial | Sensor bridge attaches with synthetic reports only; real host accelerometer/gyroscope feed is not wired yet. |
 
-1. **Occasional Residual GPU Page Faults & `0x201ac0` Traps (`v0.1.57-fold4.3`)**:
-   - `v95` lowering/patching and `kgsl-svm` race/hashing fixes eliminated `ENOMEM` errors and cut CSSC traps >20x.
-   - Two isolated `kgsl-svm` GPU page faults (`slice 32` / `slice 31`), four late `0x1e266f424` (`0x201ac0`) traps, and one `hosted cs:` hash mismatch (`pid 200` at +385.0 s) remain under investigation across the 513.5 s verification boot.
-2. **USB/ADB & Log Extraction**: Use `oneios-tool` release assets on device (`adb` / `su`) to pull `xnuhost.log` and `ioslog` snapshots without third-party Apple artifacts.
+### ❌ Not Ready — Future Roadmap (To Fix)
+
+| Area | Status | Planned Work |
+|---|---|---|
+| Audio Output | ❌ Not Ready | Host audio bridge hits `AAUDIO_ERROR_DISCONNECTED`; needs Fold4 AAudio / audio routing fix. |
+| Camera | ❌ Not Ready | `0` cameras exposed to iOS; host camera HAL bridge not yet implemented for Fold4. |
+| Cellular / SIM / Telephony | ❌ Not Ready | No modem or SIM passthrough (Wi-Fi-only guest). |
+| Face ID / Biometrics | ❌ Not Ready | No TrueDepth hardware or biometric bridge; out of scope for now. |
+
+> **Diagnostics note:** Use `oneios-tool` release assets on device (`adb` / `su`) to pull `xnuhost.log` and `ioslog` snapshots without third-party Apple artifacts.
 
 ---
 
