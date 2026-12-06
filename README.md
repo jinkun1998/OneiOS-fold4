@@ -24,6 +24,77 @@ This companion repository hosts the **Galaxy Z Fold4** tracking status, changelo
 
 ---
 
+## How OneOS → OneiOS → iOS Works on Galaxy Z Fold4
+
+Switching a rooted Galaxy Z Fold4 into iOS requires **no bootloader/kernel flashing**: One UI's Linux kernel keeps running, while **OneOS** temporarily stops One UI's Android framework (`zygote`, `system_server`) and leaves Samsung's Project Treble vendor HALs active. **OneiOS (`xnuhost`)** then runs a source-built Apple XNU kernel inside a Linux process on top of that kernel, and launches each iOS 27.2.1 process as a Linux child task whose system calls and faults are caught by a tiny bare-metal `stub` and routed back into XNU.
+
+```mermaid
+flowchart TB
+    subgraph L6["Layer 6 — iOS 27.2.1 Guest Userland (iPhone19,4 / V68AP iPhone Duo, 24B91034)"]
+        L6_ui["launchd -> backboardd -> SpringBoard (1878x2256@3x, FloatingDock, split status bar)"]
+        L6_metal["NativeAdrenoMetal.bundle (NativeMetal + metal2vulkan-rt + Mesa Turnip FD725)"]
+    end
+
+    subgraph L5["Layer 5 — Hosted XNU Kernel (kernel.kc: xnu-12377.121.6 + Local Prelinked Apple Kexts)"]
+        L5_xnu["XNU_HOSTED at 0x2000000000 (Fold4 39-bit VA, software AES & keystore)"]
+        L5_drv["Guest Drivers: IOMobileFramebuffer, AGXAccelerator / virtio-gpu 3D, NativeHidInput, virtio-blk/net/bridge"]
+    end
+
+    subgraph L4["Layer 4 — OneiOS Runtime & VMM (xnuhost + stub + oneios-display, Rust)"]
+        L4_stub["Per-task bare-metal stub (traps ARM64 svc & faults back to XNU)"]
+        L4_vmm["8 vCPU threads (4E+4P core_ctl keepalive), GICv3/timer/PSCI, ARMv9.5/arm64e & CSSC lowering"]
+        L4_gpu["virtio-gpu 3D native context (drm2kgsl + kgsl-svm + NEON XXH3 dirty tracking)"]
+        L4_io["Fold4 Bridges: oneios-display (1812x2176 inner + cover backlight), dual-touch + SW_LID hinge, Wi-Fi AIDL/HIDL"]
+    end
+
+    subgraph L3["Layer 3 — OneOS Switcher & Session Control (jinkun1998/OneOS APK + KernelSU Root)"]
+        L3_sw["Switch Flow: stage runtime & verify manifest.json -> stop zygote/system_server -> launch xnuhost"]
+        L3_ret["Way Back: Vol Up + Vol Down chord (with SIGKILL backstop) or oneios-tool phone return -> restore One UI"]
+    end
+
+    subgraph L2["Layer 2 — Unchanged One UI Linux Kernel & Samsung Vendor Half (Project Treble)"]
+        L2_kern["Stock One UI Linux Kernel (KernelSU, /data mount namespace, cgroup isolation, zero flashing)"]
+        L2_hal["Live Treble Vendor Services & Nodes: SurfaceFlinger/Composer, /dev/kgsl-3d0, /dev/udmabuf, evdev, wpa_supplicant, core_ctl"]
+    end
+
+    subgraph L1["Layer 1 — Samsung Galaxy Z Fold4 Hardware (SM-F936B / q4q)"]
+        L1_soc["Qualcomm SM8475 (Snapdragon 8+ Gen 1: 4E+3P+1P, 39-bit VA) & Adreno 730 (FD725)"]
+        L1_dev["7.6 in Inner Panel (1812x2176@120Hz), Cover Panel, Dual Digitizers, Hinge Hall Sensor, Side Keys, Wi-Fi/BT"]
+    end
+
+    L6_ui -->|"svc, Mach traps & page faults"| L4_stub
+    L4_stub -->|"Trapped hostcalls"| L5_xnu
+    L6_metal -->|"IOAcceleratorES / Metal calls"| L5_drv
+    L5_xnu <-->|"Hosted interrupts & memory maps"| L4_vmm
+    L5_drv -->|"virtio-gpu 3D command stream"| L4_gpu
+    L5_drv -->|"virtio-mmio frame, input & control"| L4_io
+
+    L3_sw -->|"Stops One UI & starts session"| L4_vmm
+    L3_sw -->|"Suspends framework on"| L2_kern
+    L3_ret -->|"Stops session & restarts zygote"| L2_kern
+
+    L4_vmm -->|"Linux threads, futex, memfd & host signals"| L2_kern
+    L4_gpu -->|"Direct KGSL submits & SVM buffers"| L2_hal
+    L4_io -->|"Display frames, non-grabbed evdev & HAL IPC"| L2_hal
+
+    L2_kern --> L1_soc
+    L2_hal --> L1_soc
+    L2_hal --> L1_dev
+```
+
+### Layer-by-Layer Responsibilities
+
+| Layer | Component | What Runs Here | Key Fold4 Behavior |
+|---|---|---|---|
+| **6** | **iOS 27.2.1 Userland** | Apple `launchd`, `backboardd`, `SpringBoard`, `NativeAdrenoMetal.bundle` (`NativeMetal` + `metal2vulkan-rt` + Turnip `FD725`) | Boots `iPhone19,4` (`V68AP`, iPhone Duo) UI at `1878x2256@3x` with split status bar and `FloatingDock`. |
+| **5** | **Hosted XNU (`kernel.kc`)** | Source-built `xnu-12377.121.6` (`XNU_HOSTED`) locally prelinked with Apple kexts + OneiOS `virtio`/HID/GPU/display drivers | Runs inside Fold4's 39-bit VA space at `0x2000000000` with software AES/keystore and paravirt timebase/IPIs. |
+| **4** | **OneiOS (`xnuhost` + `stub` + `oneios-display`)** | Rust VMM (`8` vCPU threads, GICv3, PSCI), ARMv9.5/`arm64e` + CSSC lowering, `kgsl-svm` GPU bridge, hardware bridges | Keeps all 8 `SM8475` cores active (`core_ctl` `4E+4P`), drives `1812x2176` scanout + cover backlight, `sec_touchscreen`/`sec_touchscreen2` + `SW_LID` hinge, and AIDL/HIDL Wi-Fi. |
+| **3** | **OneOS Switcher (`jinkun1998/OneOS`)** | Root session orchestrator APK & `oneios-tool` control path | Verifies `manifest.json`, tears down `zygote`/`system_server`, launches `xnuhost`, and arms the **Vol Up + Vol Down** return chord + `SIGKILL` backstop. |
+| **2** | **One UI Kernel & Treble Vendor Half** | Unmodified Android Linux kernel + KernelSU + `SurfaceFlinger`/Composer, `/dev/kgsl-3d0`, `/dev/udmabuf`, `evdev`, `wpa_supplicant` | Never flashed; runs `xnuhost` inside an isolated mount namespace (`/data`) and cgroup while vendor HALs serve real hardware. |
+| **1** | **Galaxy Z Fold4 Hardware (`SM-F936B`)** | `SM8475` CPU (`4E+3P+1P`), Adreno 730 (`FD725`), inner + cover OLEDs, dual touch digitizers, hinge Hall sensor, side keys | Side keys (`Vol Up + Vol Down`) remain ungrabbed so returning in place to One UI always works. |
+
+---
+
 ## Port Status (`SM-F936B`, `v0.1.57-fold4.3` Phone-Booted)
 
 | Area | Status | Observed Behavior |
