@@ -75,9 +75,7 @@ Switching a rooted Galaxy Z Fold4 into iOS requires **no bootloader/kernel flash
 
 ## Port Status & Roadmap (`SM-F936B`)
 
-Ordered from **Works** → **Partial** → **Not Ready** to track what is already fixed on hardware, what is actively being worked on for the next release (`v0.1.57-fold4.4`, building on `v0.1.57-fold4.3`), and what remains for future milestones.
-
-### ✅ Works — Fixed & Phone-Verified
+### ✅ Works
 
 | Area | Status | Verified Details |
 |---|---|---|
@@ -89,7 +87,7 @@ Ordered from **Works** → **Partial** → **Not Ready** to track what is alread
 | CPU Topology & Takeover | ✅ Works | Qualcomm `core_ctl` isolation handling + periodic `core_ctl_tick()` affinity refreshes keep all 8 `SM8475` cores active (`4E + 4P` vCPU split). |
 | Return to One UI | ✅ Works | Restores One UI cleanly in place (`Enforcing`, `~74 s`) via Volume Up + Volume Down chord or `oneios-tool phone return`. |
 
-### 🟡 Partial — Current Work (In Progress)
+### 🟡 Partial
 
 | Area | Status | Current State & Active Fix |
 |---|---|---|
@@ -97,7 +95,7 @@ Ordered from **Works** → **Partial** → **Not Ready** to track what is alread
 | Wi-Fi | 🟡 Partial | AIDL-first + HIDL (`IWifi@1.0..1.5`, `ISupplicant@1.0..1.4`) fallback wired and scans run; initial `ISupplicant` AIDL-absent error logging and end-to-end join reliability still need polish. |
 | Motion Sensors | 🟡 Partial | Sensor bridge attaches with synthetic reports only; real host accelerometer/gyroscope feed is not wired yet. |
 
-### ❌ Not Ready — Future Roadmap (To Fix)
+### ❌ Not Ready
 
 | Area | Status | Planned Work |
 |---|---|---|
