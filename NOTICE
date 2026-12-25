@@ -5,8 +5,9 @@ Android Switcher App: https://github.com/jinkun1998/OneOS (fork of https://githu
 
 Copyright & License Separation:
 - jinkun1998's Galaxy Z Fold4 port work, additions, configurations, manifests,
-  and documentation are Copyright (c) 2026 jinkun1998 — All Rights Reserved
-  (see LICENSE). Prior written permission from jinkun1998 is required.
+  and documentation are licensed under the MIT License (Copyright (c) 2026
+  jinkun1998; see LICENSE). Anyone may use, copy, modify, merge, publish,
+  distribute, sublicense, and/or sell them under those terms.
 - No Apple firmware or Apple binary files are included in this repository or its
   releases: the iOS image set is fetched/built on device from Apple restore
   files by the user.

@@ -1,12 +1,32 @@
 # OneiOS-fold4
 
-This companion repository hosts the **Galaxy Z Fold4** tracking status, changelog, `devices.json`, and **PAT-free public GitHub Releases** required by the private OneOS Android switcher app. Nothing is flashed: Android's kernel keeps running, OneiOS runs source-built XNU (`xnu-12377.121.6`) as a host process (`xnuhost`), and **no Apple files** are ever hosted in this repository or its releases.
+> **Status: Development stopped / archived (2026-12-25).** Active development on this Galaxy Z Fold4 port has ended. The full source repository is now public under the **MIT License** at [`jinkun1998/OneiOS`](https://github.com/jinkun1998/OneiOS) so others can freely use, modify, and build on it.
 
-[![Latest Release](https://img.shields.io/github/v/release/jinkun1998/OneiOS-fold4?label=Runtime%20Release&style=flat-square&logo=github&color=brightgreen)](https://github.com/jinkun1998/OneiOS-fold4/releases/latest)
+This companion repository hosts the **Galaxy Z Fold4** tracking status, changelog, `devices.json`, and **PAT-free public GitHub Releases** for the OneOS Android switcher app. Nothing is flashed: Android's kernel keeps running, OneiOS runs source-built XNU (`xnu-12377.121.6`) as a host process (`xnuhost`), and **no Apple files** are ever hosted in this repository or its releases.
+
+[![Latest Release](https://img.shields.io/github/v/release/jinkun1998/OneiOS-fold4?label=Final%20Release&style=flat-square&logo=github&color=brightgreen)](https://github.com/jinkun1998/OneiOS-fold4/releases/latest)
+![Status](https://img.shields.io/badge/Status-Archived%20%2F%20Stopped-orange?style=flat-square)
 ![Device](https://img.shields.io/badge/Device-Galaxy%20Z%20Fold4%20%7C%20SM8475-555555?style=flat-square)
 ![iOS Target](https://img.shields.io/badge/iOS-27.2.1%20(24B91034%20%7C%20iPhone19%2C4)-007AFF?style=flat-square&logo=apple&logoColor=white)
 ![GPU](https://img.shields.io/badge/GPU-Adreno%20730%20%7C%20KGSL--SVM%20%2B%20metal2vulkan--rt-blue?style=flat-square)
-[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+
+---
+
+## Final Progress (as of [`jinkun1998/OneiOS@e35ac5eb`](https://github.com/jinkun1998/OneiOS/commit/e35ac5eb), 2026-12-24)
+
+Work completed after the 2026-12-06 milestone before development stopped:
+
+- **Dual-display & hinge plumbing (`duo-dual-display=1`, `oneios-hinge=1`, `oneios-duo-iomfb-meta=1`)** *(phone-booted on `SM-F936B`)*:
+  - [`e35ac5eb`](https://github.com/jinkun1998/OneiOS/commit/e35ac5eb) — Allocated a dedicated 8.21 MiB contiguous RAM-backed `IOBufferMemoryDescriptor` for secondary `display1` (`1338x1608@2x`), fixing the `virtio-display` 100% CPU `vm_fault` loop (`kernel entries made again unchanged 0`, `56,196` swaps accepted/transferred, `4` blank swaps retired, `10.5 ms` frame interval). Guarded `droidvm_virtio_gpu_boot_dirty()` so `display1` blank/CPU-copy frames do not dirty `display0`, named `display0-wl` / `display1-wl` / `virtio-display`, and added `0139-kernel-task-lr.patch`.
+  - [`6f983348`](https://github.com/jinkun1998/OneiOS/commit/6f983348) — Removed the 500 ms `DUAL_SCANOUT_STALE_NS` fallback in `should_present_dual_scanout` so dual scanout stays on the preferred display once flushed instead of thrashing.
+  - [`5301a93e`](https://github.com/jinkun1998/OneiOS/commit/5301a93e) — Materialized `last_direct_frame` into `Snapshot` once on idle `End::Hinge` so unfold/fold-back stays lit under `display-present=ahb` *(phone-booted + 64/64 `oneios-display` unit tests)*.
+  - [`14e6e03f`](https://github.com/jinkun1998/OneiOS/commit/14e6e03f) — Made `offeredToVirtioDisplay` and `activeResourceFor` per-display/per-scanout with round-robin dequeue and unlocked `transferred` on forced `retireSwap` failure.
+  - [`e2555f10`](https://github.com/jinkun1998/OneiOS/commit/e2555f10)..[`3b515319`](https://github.com/jinkun1998/OneiOS/commit/3b515319) — CoreMotion / `locationd` hinge-angle replay and `ONEIOS DEVSTATE` (`0xff0c/0x22`) HID support.
+- **Open items when development stopped**:
+  - **Cover screen touch** does not work under `duo-dual-display=1` (zero touch gesture lines recorded in the final log).
+  - **Live cover ↔ inner layout switching** (`SpringBoard` `DCMResolved` / live scanout switch) stays on the cover layout across fold/unfold, even though `xnuhost` receives both `unfolded` and `folded` hinge events.
+  - **Camera, cellular/SIM, and Face ID** remain not implemented.
 
 ---
 
@@ -118,6 +138,7 @@ Switching a rooted Galaxy Z Fold4 into iOS requires **no bootloader/kernel flash
 
 ## Credits & Upstream Projects
 
+- **Source code:** [`jinkun1998/OneiOS`](https://github.com/jinkun1998/OneiOS) (public, MIT License)
 - **[akshaynexus/OneiOS](https://github.com/akshaynexus/OneiOS)** — Upstream OneiOS runtime, XNU hosted patches, prelink pipeline, and GPU bridge.
-- **[fahadalijaved/OneOS](https://github.com/fahadalijaved/OneOS)** — Upstream OneOS dual-boot switcher app (private Fold4 fork).
-- **License:** jinkun1998's Galaxy Z Fold4 port files, configurations, and additions in this repository are **Copyright (c) 2026 jinkun1998 — All Rights Reserved** ([LICENSE](LICENSE); written permission required). Upstream open-source components (Apple XNU APSL 2.0, UniXNU / Droid-VM BSD-2-Clause-Patent, `akshaynexus/OneiOS` MIT, Mesa Turnip MIT, `metal2vulkan` / `metal2vulkan-rt` GPL-2.0-or-later / LGPL-3.0-or-later, NativeMetal / NativeAdreno / AdrenoPM4 MIT) remain under their own licenses as listed in [NOTICE](NOTICE).
+- **[fahadalijaved/OneOS](https://github.com/fahadalijaved/OneOS)** — Upstream OneOS dual-boot switcher app (`jinkun1998/OneOS` fork).
+- **License:** jinkun1998's Galaxy Z Fold4 port files, configurations, and additions in this repository are licensed under the **MIT License** ([LICENSE](LICENSE)) — anyone is free to use, copy, modify, and redistribute them. Upstream open-source components (Apple XNU APSL 2.0, UniXNU / Droid-VM BSD-2-Clause-Patent, `akshaynexus/OneiOS` MIT, Mesa Turnip MIT, `metal2vulkan` / `metal2vulkan-rt` GPL-2.0-or-later / LGPL-3.0-or-later, NativeMetal / NativeAdreno / AdrenoPM4 MIT) remain under their own licenses as listed in [NOTICE](NOTICE).
